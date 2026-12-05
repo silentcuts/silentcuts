@@ -185,6 +185,7 @@ h3{letter-spacing:.06em}
 @media(min-width:761px){.rnav{display:block}.reel{width:220px}}
 .rmodal{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.88);display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:12px}
 .rmodal.open{display:flex}
+.rmodal video{width:min(400px,94vw);max-height:84vh;border-radius:16px;background:#000}
 .rmodal iframe{width:min(400px,94vw);height:min(78vh,720px);border:0;border-radius:16px;background:#000}
 .rmodal .rx{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.1);color:#fff;font-size:24px;cursor:pointer}
 .rmodal a{color:var(--ice);font-size:14px}
@@ -436,7 +437,8 @@ const box=document.getElementById("reels");if(!box)return;
 box.innerHTML=REELS.map((c,i)=>`<button class="reel" type="button" role="listitem" data-c="${c}" aria-label="Play reel ${i+1}"><img src="${(window.REEL_COVERS||[])[i]||""}" width="360" height="640" ${i<3?"":'loading="lazy" '}alt="Silent Cuts reel ${i+1} cover"><span class="pl"></span></button>`).join("");
 const m=document.createElement("div");m.className="rmodal";m.innerHTML='<button class="rx" type="button" aria-label="Close">&times;</button><div id="rbox"></div><a id="rlink" target="_blank" rel="noopener">Open on Instagram</a>';document.body.appendChild(m);
 const close=()=>{m.classList.remove("open");document.getElementById("rbox").innerHTML="";document.body.style.overflow=""};
-const open=c=>{document.getElementById("rbox").innerHTML=`<iframe src="https://www.instagram.com/reel/${c}/embed/" allowfullscreen allow="autoplay; encrypted-media; fullscreen" title="Silent Cuts reel"></iframe>`;document.getElementById("rlink").href=`https://www.instagram.com/reel/${c}/`;m.classList.add("open");document.body.style.overflow="hidden"};
+const SH=new Set(["DeE3MsONT_b","DeZxus9zb8g","Dc3bQDmTisi","DghAhotPUrd","DejBo1YiHWc","Deq4NQIix3l","DeVv9sMCfs8","DVl1_BnEy8b","De13PKVTCfc","DcXpjERC5k8","DbxMREqiUqe","DdMJnwQvm0o"]);
+const open=c=>{if(SH.has(c)){const t=box.querySelector(`.reel[data-c="${c}"] img`);document.getElementById("rbox").innerHTML=`<video src="reels/${c}.mp4" poster="${t?t.src:""}" controls autoplay playsinline preload="metadata"></video>`;document.getElementById("rlink").style.display="none";m.classList.add("open");document.body.style.overflow="hidden";return}document.getElementById("rlink").style.display="";document.getElementById("rbox").innerHTML=`<iframe src="https://www.instagram.com/reel/${c}/embed/" allowfullscreen allow="autoplay; encrypted-media; fullscreen" title="Silent Cuts reel"></iframe>`;document.getElementById("rlink").href=`https://www.instagram.com/reel/${c}/`;m.classList.add("open");document.body.style.overflow="hidden"};
 box.addEventListener("click",e=>{const b=e.target.closest(".reel");if(b)open(b.dataset.c)});
 m.addEventListener("click",e=>{if(e.target===m||e.target.classList.contains("rx"))close()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
